@@ -1,0 +1,6 @@
+Flask>=2.0
+mysql-connector-python
+reportlab
+Pillow
+bcrypt
+PyJWT

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Student</title>
+    <link href="/static/styles.css" rel="stylesheet">
+  </head>
+  <body class="add-page">
+    <div class="container py-5">
+      <div class="card shadow-lg border-0 colorful-card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-white">Add Student</h2>
+            <a href="/app" class="btn btn-light">Back</a>
+          </div>
+
+          <form id="addForm" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label text-white">StudentID</label>
+              <input class="form-control" name="StudentID" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-white">Name</label>
+              <input class="form-control" name="Name" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-white">Department</label>
+              <select class="form-select" name="Dep" required>
+                <option value="">Select</option>
+                <option>CSE</option><option>IT</option><option>AIML</option><option>ECE</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-white">Course</label>
+              <select class="form-select" name="Course" required>
+                <option value="">Select</option><option>FE</option><option>SE</option><option>TE</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-white">Semester</label>
+              <select class="form-select" name="Semester" required>
+                <option value="">Select</option><option>Semester-1</option><option>Semester-2</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-white">Year</label>
+              <input class="form-control" name="Year">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label text-white">Roll</label>
+              <input class="form-control" name="Roll">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label text-white">Phone</label>
+              <input class="form-control" name="Phone" placeholder="e.g. +1234567890">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label text-white">Email</label>
+              <input class="form-control" name="Email" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label text-white">Address</label>
+              <input class="form-control" name="Address">
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button type="button" id="cancelBtn" class="btn btn-light me-2">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Student</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById('cancelBtn').addEventListener('click', ()=>{ window.location='/app' });
+      document.getElementById('addForm').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const fd = new FormData(this); const obj = {}; fd.forEach((v,k)=>obj[k]=v);
+        const token = localStorage.getItem('token');
+        if(!token){ alert('Please login as admin to add'); window.location='/'; return }
+        const res = await fetch('/api/students', {method:'POST', headers: {'Content-Type':'application/json', 'Authorization':'Bearer '+token}, body: JSON.stringify(obj)});
+        const j = await res.json().catch(()=>({}));
+        if(res.status===401){ alert('Not authorized'); window.location='/'; return }
+        if(!res.ok){ alert(j.error||'Failed'); return }
+        alert('Student added'); window.location='/app';
+      });
+    </script>
+  </body>
+  </html>

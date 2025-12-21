@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Management (Web)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+  </head>
+  <body class="p-4">
+    <div class="container">
+      <div class="d-flex justify-content-between mb-3">
+        <h1 class="mb-0">Student Management</h1>
+        <div>
+          <button id="btnChangePw" class="btn btn-outline-warning me-2 d-none">Change Password</button>
+          <button id="btnLogin" class="btn btn-outline-primary me-2">Login</button>
+          <button id="btnLogout" class="btn btn-outline-secondary d-none">Logout</button>
+        </div>
+      </div>
+
+      <div class="mb-3 d-flex gap-2">
+        <button id="btnAdd" class="btn btn-primary d-none">Add Student</button>
+        <button id="btnUsers" class="btn btn-secondary d-none">User Management</button>
+        <button id="btnExportCSV" class="btn btn-success">Export CSV</button>
+        <button id="btnExportPDF" class="btn btn-success">Export PDF</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped" id="studentTable" style="width:100%">
+          <thead>
+            <tr>
+              <th>StudentID</th>
+              <th>Name</th>
+              <th>Dept</th>
+              <th>Course</th>
+              <th>Year</th>
+              <th>Roll</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" tabindex="-1" id="studentModal">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalTitle">Add Student</h5>
+            <button type="button" class="btn-close" onclick="closeModal()"></button>
+          </div>
+          <div class="modal-body">
+            <form id="studentForm" class="needs-validation" novalidate>
+              <div class="row gy-3">
+                <div class="col-md-4">
+                  <label class="form-label">StudentID</label>
+                  <input class="form-control" name="StudentID" placeholder="e.g. S2023001" required>
+                  <div class="invalid-feedback">StudentID is required.</div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Name</label>
+                  <input class="form-control" name="Name" placeholder="Full name" required>
+                  <div class="invalid-feedback">Name is required.</div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Department</label>
+                  <select class="form-select" name="Dep" required>
+                    <option value="">Select Department</option>
+                    <option>CSE</option>
+                    <option>IT</option>
+                    <option>AIML</option>
+                    <option>ECE</option>
+                    <option>CE</option>
+                    <option>ME</option>
+                  </select>
+                  <div class="invalid-feedback">Please select a department.</div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Course</label>
+                  <select class="form-select" name="Course" required>
+                    <option value="">Select Course</option>
+                    <option>FE</option>
+                    <option>SE</option>
+                    <option>TE</option>
+                    <option>BE</option>
+                  </select>
+                  <div class="invalid-feedback">Please select a course.</div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Semester</label>
+                  <select class="form-select" name="Semester" required>
+                    <option value="">Select Semester</option>
+                    <option>Semester-1</option>
+                    <option>Semester-2</option>
+                  </select>
+                  <div class="invalid-feedback">Please select a semester.</div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Year</label>
+                  <input class="form-control" name="Year" placeholder="2023-2024">
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Roll</label>
+                  <input class="form-control" name="Roll" placeholder="Roll number">
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Phone</label>
+                  <input class="form-control" name="Phone" placeholder="e.g. +1234567890">
+                  <div class="invalid-feedback">Enter a valid phone (7-15 digits).</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  <input class="form-control" name="Email" placeholder="email@example.com" required>
+                  <div class="invalid-feedback">Enter a valid email address.</div>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Division</label>
+                  <select class="form-select" name="Division">
+                    <option value="">Select</option>
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label">Gender</label>
+                  <select class="form-select" name="Gender">
+                    <option value="">Select</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Address</label>
+                  <input class="form-control" name="Address" placeholder="Street, City">
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Teacher</label>
+                  <input class="form-control" name="Teacher" placeholder="Teacher name">
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>
+            <button type="button" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" tabindex="-1" id="loginModal">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title">Login</h5><button type="button" class="btn-close" onclick="closeLogin()"></button></div>
+          <div class="modal-body">
+            <form id="loginForm">
+              <div class="mb-2"><input class="form-control" name="username" placeholder="Username" required></div>
+              <div class="mb-2"><input class="form-control" name="password" placeholder="Password" type="password" required></div>
+            </form>
+          </div>
+          <div class="modal-footer"><button class="btn btn-secondary" onclick="closeLogin()">Close</button><button class="btn btn-primary" onclick="doLogin()">Login</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Management Modal (admin) -->
+    <div class="modal" tabindex="-1" id="userModal">
+      <div class="modal-dialog modal-md">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title">User Management</h5><button type="button" class="btn-close" onclick="closeUsers()"></button></div>
+          <div class="modal-body">
+            <form id="userForm" class="d-flex gap-2 mb-3">
+              <input class="form-control" name="username" placeholder="username" required>
+              <input class="form-control" name="password" placeholder="password" required>
+              <select class="form-select" name="role"><option value="user">user</option><option value="admin">admin</option></select>
+              <button class="btn btn-primary" type="button" onclick="createUser()">Create</button>
+            </form>
+            <div><table class="table table-sm" id="usersTable"><thead><tr><th>Username</th><th>Role</th><th></th></tr></thead><tbody></tbody></table></div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-secondary" onclick="closeUsers()">Close</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal" tabindex="-1" id="changePasswordModal">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title">Change Password</h5><button type="button" class="btn-close" onclick="closeModal('changePasswordModal')"></button></div>
+          <div class="modal-body">
+            <form id="changePwForm">
+              <input type="hidden" name="targetUser" id="cpTarget" />
+              <div class="mb-2" id="cpCurrentWrap"><input class="form-control" name="current_password" placeholder="Current password" type="password"></div>
+              <div class="mb-2"><input class="form-control" name="new_password" placeholder="New password" type="password" required></div>
+              <div class="mb-2"><input class="form-control" name="confirm_password" placeholder="Confirm new password" type="password" required></div>
+            </form>
+          </div>
+          <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">Close</button><button class="btn btn-primary" onclick="submitChangePassword()">Save</button></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
