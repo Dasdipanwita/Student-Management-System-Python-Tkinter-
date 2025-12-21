@@ -1,8 +1,5 @@
 from tkinter import *
-from tkinter import ttk, messagebox, filedialog
-import re
-import csv
-import os
+from tkinter import ttk, messagebox
 from PIL import Image, ImageTk
 import mysql.connector
 
@@ -263,52 +260,40 @@ class Student:
 
         self.student_table.pack(fill=BOTH, expand=1)
         self.student_table.bind("<ButtonRelease>", self.get_cursor)
-        # Action buttons: Import/Export CSV, Generate PDF report
-        action_frame = Frame(DataRightFrame, bd=2, relief=RIDGE, bg="white")
-        action_frame.place(x=0, y=510, width=790, height=30)
-
-        btn_import = Button(action_frame, text="Import CSV", command=self.import_csv, font=("arial", 10, "bold"), bg="green", fg="white")
-        btn_import.grid(row=0, column=0, padx=5)
-
-        btn_export = Button(action_frame, text="Export CSV", command=self.export_csv, font=("arial", 10, "bold"), bg="green", fg="white")
-        btn_export.grid(row=0, column=1, padx=5)
-
-        btn_pdf = Button(action_frame, text="Generate PDF", command=self.generate_pdf, font=("arial", 10, "bold"), bg="green", fg="white")
-        btn_pdf.grid(row=0, column=2, padx=5)
         self.fetch_data()
 
     def add_data(self):
-        valid, msg = self.validate_inputs()
-        if not valid:
-            messagebox.showerror("Error", msg, parent=self.root)
-            return
+        if (self.var_dep.get() == "Select Department" or self.var_course.get() == "Select Course" or \
+            self.var_year.get() == "Select Year" or self.var_semester.get() == "Select Semester" or \
+            self.va_std_id.get() == "" or self.var_div.get() == "Select Division" or self.var_email.get() == ""):
+            messagebox.showerror("Error", "All fields are required.", parent=self.root)
+        else:
+            try:
+                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
+                my_cursor = conn.cursor()
+                my_cursor.execute("INSERT INTO student VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", (
+                    self.var_dep.get(),
+                    self.var_course.get(),
+                    self.var_year.get(),
+                    self.var_semester.get(),
+                    self.va_std_id.get(),
+                    self.var_std_name.get(),
+                    self.var_div.get(),
+                    self.var_roll.get(),
+                    self.var_gender.get(),
+                    self.var_dob.get(),
+                    self.var_email.get(),
+                    self.var_phone.get(),
+                    self.var_address.get(),
+                    self.var_teacher.get()
+                ))
 
-        try:
-            conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
-            my_cursor = conn.cursor()
-            my_cursor.execute("INSERT INTO student VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", (
-                self.var_dep.get(),
-                self.var_course.get(),
-                self.var_year.get(),
-                self.var_semester.get(),
-                self.va_std_id.get(),
-                self.var_std_name.get(),
-                self.var_div.get(),
-                self.var_roll.get(),
-                self.var_gender.get(),
-                self.var_dob.get(),
-                self.var_email.get(),
-                self.var_phone.get(),
-                self.var_address.get(),
-                self.var_teacher.get()
-            ))
-
-            conn.commit()
-            self.fetch_data()
-            conn.close()
-            messagebox.showinfo("Success", "Student has been added!", parent=self.root)
-        except Exception as es:
-            messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
+                conn.commit()
+                self.fetch_data()
+                conn.close()
+                messagebox.showinfo("Success", "Student has been added!", parent=self.root)
+            except Exception as es:
+                messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
 
     def fetch_data(self):
         try:
@@ -347,44 +332,44 @@ class Student:
         self.var_teacher.set(data[13])
 
     def update_data(self):
-        valid, msg = self.validate_inputs()
-        if not valid:
-            messagebox.showerror("Error", msg, parent=self.root)
-            return
+        if (self.var_dep.get() == "Select Department" or self.var_course.get() == "Select Course" or \
+            self.var_year.get() == "Select Year" or self.var_semester.get() == "Select Semester" or \
+            self.va_std_id.get() == "" or self.var_div.get() == "Select Division" or self.var_email.get() == ""):
+            messagebox.showerror("Error", "All fields are required.", parent=self.root)
+        else:
+            try:
+                update = messagebox.askyesno("Update", "Are you sure you want to update this student's data?", parent=self.root)
+                if update > 0:
+                    conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
+                    my_cursor = conn.cursor()
+                    # **** THIS IS THE CORRECTED LINE ****
+                    my_cursor.execute("UPDATE student SET Dep=%s, Course=%s, Year=%s, Semester=%s, Name=%s, Division=%s, Roll=%s, Gender=%s, Dob=%s, Email=%s, Phone=%s, Address=%s, Teacher=%s WHERE StudentID=%s", (
+                        self.var_dep.get(),
+                        self.var_course.get(),
+                        self.var_year.get(),
+                        self.var_semester.get(),
+                        self.var_std_name.get(),
+                        self.var_div.get(),
+                        self.var_roll.get(),
+                        self.var_gender.get(),
+                        self.var_dob.get(),
+                        self.var_email.get(),
+                        self.var_phone.get(),
+                        self.var_address.get(),
+                        self.var_teacher.get(),
+                        self.va_std_id.get()
+                    ))
+                else:
+                    if not update:
+                        return
+                
+                conn.commit()
+                self.fetch_data()
+                conn.close()
+                messagebox.showinfo("Success", "Student successfully updated", parent=self.root)
 
-        try:
-            update = messagebox.askyesno("Update", "Are you sure you want to update this student's data?", parent=self.root)
-            if update > 0:
-                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
-                my_cursor = conn.cursor()
-                # **** THIS IS THE CORRECTED LINE ****
-                my_cursor.execute("UPDATE student SET Dep=%s, Course=%s, Year=%s, Semester=%s, Name=%s, Division=%s, Roll=%s, Gender=%s, Dob=%s, Email=%s, Phone=%s, Address=%s, Teacher=%s WHERE StudentID=%s", (
-                    self.var_dep.get(),
-                    self.var_course.get(),
-                    self.var_year.get(),
-                    self.var_semester.get(),
-                    self.var_std_name.get(),
-                    self.var_div.get(),
-                    self.var_roll.get(),
-                    self.var_gender.get(),
-                    self.var_dob.get(),
-                    self.var_email.get(),
-                    self.var_phone.get(),
-                    self.var_address.get(),
-                    self.var_teacher.get(),
-                    self.va_std_id.get()
-                ))
-            else:
-                if not update:
-                    return
-
-            conn.commit()
-            self.fetch_data()
-            conn.close()
-            messagebox.showinfo("Success", "Student successfully updated", parent=self.root)
-
-        except Exception as es:
-            messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
+            except Exception as es:
+                messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
 
     def delete_data(self):
         if self.va_std_id.get() == "":
@@ -426,104 +411,6 @@ class Student:
         self.var_phone.set("")
         self.var_address.set("")
         self.var_teacher.set("")
-
-    def validate_inputs(self):
-        # Basic required-fields check
-        if (self.var_dep.get() == "Select Department" or self.var_course.get() == "Select Course" or
-            self.var_year.get() == "Select Year" or self.var_semester.get() == "Select Semester" or
-            self.va_std_id.get() == "" or self.var_div.get() == "Select Division" or self.var_email.get() == ""):
-            return False, "All fields are required."
-
-        # Email format
-        email = self.var_email.get().strip()
-        if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
-            return False, "Invalid email format."
-
-        # Phone format: digits, optional leading +, 7-15 digits
-        phone = self.var_phone.get().strip()
-        if phone and not re.match(r"^\+?\d{7,15}$", phone):
-            return False, "Invalid phone number. Use 7-15 digits, optional leading +."
-
-        return True, ""
-
-    def export_csv(self):
-        try:
-            if not self.student_table.get_children():
-                messagebox.showwarning("Warning", "No data to export.", parent=self.root)
-                return
-            file = filedialog.asksaveasfilename(defaultextension='.csv', filetypes=[('CSV', '*.csv')])
-            if not file:
-                return
-            with open(file, 'w', newline='', encoding='utf-8') as f:
-                writer = csv.writer(f)
-                header = ["Department", "Course", "Year", "Semester", "StudentID", "Student Name", "Class Div", "Roll No", "Gender", "DOB", "Email", "Phone No", "Address", "Teacher Name"]
-                writer.writerow(header)
-                for row_id in self.student_table.get_children():
-                    row = self.student_table.item(row_id)['values']
-                    writer.writerow(row)
-            messagebox.showinfo("Success", "Data exported successfully.", parent=self.root)
-        except Exception as es:
-            messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
-
-    def import_csv(self):
-        try:
-            file = filedialog.askopenfilename(filetypes=[('CSV', '*.csv')])
-            if not file:
-                return
-            with open(file, newline='', encoding='utf-8') as f:
-                reader = csv.reader(f)
-                header = next(reader, None)
-                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
-                cursor = conn.cursor()
-                for row in reader:
-                    if not row:
-                        continue
-                    # Expecting 14 columns matching the table
-                    if len(row) < 14:
-                        continue
-                    cursor.execute(
-                        "REPLACE INTO student (Dep, Course, Year, Semester, StudentID, Name, Division, Roll, Gender, Dob, Email, Phone, Address, Teacher) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                        tuple(row[:14])
-                    )
-                conn.commit()
-                cursor.close()
-                conn.close()
-            self.fetch_data()
-            messagebox.showinfo("Success", "CSV imported successfully.", parent=self.root)
-        except Exception as es:
-            messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
-
-    def generate_pdf(self):
-        try:
-            from reportlab.lib.pagesizes import letter
-            from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
-            from reportlab.lib import colors
-        except Exception:
-            messagebox.showerror("Error", "reportlab is required to generate PDFs. Install with: python -m pip install reportlab", parent=self.root)
-            return
-
-        try:
-            file = filedialog.asksaveasfilename(defaultextension='.pdf', filetypes=[('PDF', '*.pdf')])
-            if not file:
-                return
-            data = [["Department", "Course", "Year", "Semester", "StudentID", "Student Name", "Class Div", "Roll No", "Gender", "DOB", "Email", "Phone No", "Address", "Teacher Name"]]
-            for row_id in self.student_table.get_children():
-                row = self.student_table.item(row_id)['values']
-                data.append([str(x) for x in row])
-
-            doc = SimpleDocTemplate(file, pagesize=letter)
-            table = Table(data, repeatRows=1)
-            style = TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.lightblue),
-                ('GRID', (0, 0), (-1, -1), 0.25, colors.black),
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold')
-            ])
-            table.setStyle(style)
-            elems = [table]
-            doc.build(elems)
-            messagebox.showinfo("Success", "PDF report generated successfully.", parent=self.root)
-        except Exception as es:
-            messagebox.showerror("Error", f"Due To: {str(es)}", parent=self.root)
 
     def search_data(self):
         if self.var_com_search.get() == "Select Option" or self.var_search.get() == "":
