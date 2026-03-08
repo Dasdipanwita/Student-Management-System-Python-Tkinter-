@@ -23,7 +23,12 @@ except Exception:
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 
-DB_CONFIG = dict(host='localhost', user='root', password='Dipa#123', database='mydata')
+DB_CONFIG = dict(
+    host=os.environ.get('DB_HOST', 'localhost'),
+    user=os.environ.get('DB_USER', 'root'),
+    password=os.environ.get('DB_PASSWORD', 'Dipa#123'),
+    database=os.environ.get('DB_NAME', 'mydata')
+)
 JWT_SECRET = os.environ.get('JWT_SECRET', 'change-me-please')
 JWT_ALGO = 'HS256'
 

@@ -4,3 +4,4 @@ reportlab
 Pillow
 bcrypt
 PyJWT
+gunicorn
