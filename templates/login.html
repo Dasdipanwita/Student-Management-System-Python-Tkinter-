@@ -23,11 +23,22 @@
           </div>
         </form>
 
-        <div class="mt-3 text-center text-muted small">No admin account? The registration option will be shown automatically.</div>
+        <div id="msgBox" class="mt-3 text-center text-muted small">No admin account? The registration option will be shown automatically.</div>
       </div>
     </div>
 
     <script>
+      // If already logged in as admin, go straight to /app
+      const _t = localStorage.getItem('token'), _r = localStorage.getItem('role');
+      if(_t && _r === 'admin') window.location.href = '/app';
+
+      // Show friendly message when redirected from /app
+      const _params = new URLSearchParams(window.location.search);
+      if(_params.get('msg') === 'admin_only'){
+        const mb = document.getElementById('msgBox');
+        mb.innerHTML = '<span class="text-danger fw-semibold">Admin login required to access the dashboard.</span>';
+      }
+
       async function doLogin(){
         const f = document.getElementById('loginForm'); const fd = new FormData(f); const obj={}; fd.forEach((v,k)=>obj[k]=v);
         const res = await fetch('/api/login',{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj)});
@@ -35,7 +46,8 @@
         if(!res.ok){ alert(j.error||'Login failed'); return }
         localStorage.setItem('token', j.token);
         localStorage.setItem('role', j.role);
-        window.location = '/app';
+        localStorage.setItem('username', j.username||'');
+        window.location.href = '/app';
       }
     </script>
   </body>

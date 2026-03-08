@@ -1,5 +1,6 @@
-from flask import Flask, render_template, request, jsonify, send_file, Response
+from flask import Flask, render_template, request, jsonify, send_file, Response, send_from_directory
 from create_db import ensure_db
+import sqlite3
 import mysql.connector
 import uuid
 from functools import wraps
@@ -10,8 +11,15 @@ import bcrypt
 import io
 import csv
 
+# Global flag for DB type
+USE_SQLITE = False
+
 # Ensure database/table exist
-ensure_db()
+try:
+    from create_db import ensure_db
+    ensure_db()
+except Exception:
+    pass
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 
@@ -21,7 +29,24 @@ JWT_ALGO = 'HS256'
 
 
 def get_conn():
-    return mysql.connector.connect(**DB_CONFIG)
+    global USE_SQLITE
+    try:
+        conn = mysql.connector.connect(**DB_CONFIG)
+        USE_SQLITE = False
+        return conn
+    except Exception:
+        USE_SQLITE = True
+        return sqlite3.connect('students.db')
+
+
+def execute_query(cur, query, params=None):
+    if USE_SQLITE:
+        query = query.replace('%s', '?')
+    if params:
+        cur.execute(query, params)
+    else:
+        cur.execute(query)
+    return cur
 
 
 def require_token(role=None):
@@ -54,7 +79,7 @@ def login():
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute('SELECT password, role FROM users WHERE username=%s', (username,))
+        execute_query(cur, 'SELECT password, role FROM users WHERE username=%s', (username,))
         row = cur.fetchone()
         cur.close()
         conn.close()
@@ -71,7 +96,7 @@ def login():
                 try:
                     conn2 = get_conn(); cur2 = conn2.cursor();
                     newhash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-                    cur2.execute('UPDATE users SET password=%s WHERE username=%s', (newhash, username))
+                    execute_query(cur2, 'UPDATE users SET password=%s WHERE username=%s', (newhash, username))
                     conn2.commit(); cur2.close(); conn2.close()
                 except Exception:
                     pass
@@ -97,12 +122,18 @@ def register_admin():
         return jsonify({'error': 'username and password required'}), 400
     try:
         conn = get_conn(); cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM users WHERE role='admin'")
+        # If any admin exists, don't allow creating another admin
+        execute_query(cur, "SELECT COUNT(*) FROM users WHERE role='admin'")
         if cur.fetchone()[0] > 0:
             cur.close(); conn.close()
             return jsonify({'error': 'admin already exists'}), 400
+        # Ensure username is unique
+        execute_query(cur, "SELECT COUNT(*) FROM users WHERE username=%s", (username,))
+        if cur.fetchone()[0] > 0:
+            cur.close(); conn.close()
+            return jsonify({'error': 'username already exists'}), 409
         hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-        cur.execute('INSERT INTO users (username, password, role) VALUES (%s, %s, %s)', (username, hashed, 'admin'))
+        execute_query(cur, 'INSERT INTO users (username, password, role) VALUES (%s, %s, %s)', (username, hashed, 'admin'))
         conn.commit(); cur.close(); conn.close()
         return jsonify({'status': 'ok'})
     except Exception as e:
@@ -115,7 +146,7 @@ def root():
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM users WHERE role='admin'")
+        execute_query(cur, "SELECT COUNT(*) FROM users WHERE role='admin'")
         cnt = cur.fetchone()[0]
         cur.close()
         conn.close()
@@ -133,26 +164,16 @@ def index():
 
 
 
-@app.route('/api/students', methods=['GET'])
-@require_token()
-def list_students():
-    conn = get_conn()
-    cur = conn.cursor()
-    cur.execute("SELECT * FROM student")
-    rows = cur.fetchall()
-    cols = ["Dep", "Course", "Year", "Semester", "StudentID", "Name", "Division", "Roll", "Gender", "Dob", "Email", "Phone", "Address", "Teacher"]
-    data = [dict(zip(cols, row)) for row in rows]
-    cur.close()
-    conn.close()
-    return jsonify(data)
+
 
 
 @app.route('/api/export/csv', methods=['GET'])
+@require_token(role='admin')
 def export_csv():
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute("SELECT * FROM student")
+        execute_query(cur, "SELECT * FROM student")
         rows = cur.fetchall()
         cur.close()
         conn.close()
@@ -170,6 +191,7 @@ def export_csv():
 
 
 @app.route('/api/export/pdf', methods=['GET'])
+@require_token(role='admin')
 def export_pdf():
     try:
         from reportlab.lib.pagesizes import letter
@@ -181,7 +203,7 @@ def export_pdf():
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute("SELECT * FROM student")
+        execute_query(cur, "SELECT * FROM student")
         rows = cur.fetchall()
         cur.close()
         conn.close()
@@ -212,7 +234,13 @@ def add_student():
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute(
+        # Check for existing StudentID to avoid UNIQUE constraint errors
+        execute_query(cur, "SELECT COUNT(*) FROM student WHERE StudentID=%s", (payload.get('StudentID'),))
+        if cur.fetchone()[0] > 0:
+            cur.close(); conn.close()
+            return jsonify({"error": "StudentID already exists"}), 409
+
+        execute_query(cur,
             "INSERT INTO student VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
             (
                 payload.get('Dep', ''),
@@ -246,7 +274,7 @@ def update_student(student_id):
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute(
+        execute_query(cur, 
             "UPDATE student SET Dep=%s, Course=%s, Year=%s, Semester=%s, Name=%s, Division=%s, Roll=%s, Gender=%s, Dob=%s, Email=%s, Phone=%s, Address=%s, Teacher=%s WHERE StudentID=%s",
             (
                 payload.get('Dep', ''),
@@ -279,7 +307,7 @@ def delete_student(student_id):
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute("DELETE FROM student WHERE StudentID=%s", (student_id,))
+        execute_query(cur, "DELETE FROM student WHERE StudentID=%s", (student_id,))
         conn.commit()
         cur.close()
         conn.close()
@@ -294,7 +322,7 @@ def list_users():
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute('SELECT username, role FROM users')
+        execute_query(cur, 'SELECT username, role FROM users')
         rows = cur.fetchall()
         cur.close()
         conn.close()
@@ -304,26 +332,24 @@ def list_users():
         return jsonify({'error': str(e)}), 500
 
 
-@app.route('/api/users', methods=['POST'])
+@app.route('/api/students', methods=['GET'])
 @require_token(role='admin')
-def create_user():
-    payload = request.json or {}
-    username = payload.get('username')
-    password = payload.get('password')
-    role = payload.get('role', 'user')
-    if not username or not password:
-        return jsonify({'error': 'username and password required'}), 400
-    try:
-        hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-        conn = get_conn()
-        cur = conn.cursor()
-        cur.execute('INSERT INTO users (username, password, role) VALUES (%s, %s, %s)', (username, hashed, role))
-        conn.commit()
-        cur.close()
-        conn.close()
-        return jsonify({'status': 'ok'})
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+def list_students():
+    conn = get_conn()
+    cur = conn.cursor()
+    execute_query(cur, "SELECT * FROM student")
+    rows = cur.fetchall()
+    cols = ["Dep", "Course", "Year", "Semester", "StudentID", "Name", "Division", "Roll", "Gender", "Dob", "Email", "Phone", "Address", "Teacher"]
+    data = [dict(zip(cols, row)) for row in rows]
+    cur.close()
+    conn.close()
+    return jsonify(data)
+
+
+# Serve images from the college_images folder so templates can reference them
+@app.route('/college_images/<path:filename>')
+def college_images(filename):
+    return send_from_directory('college_images', filename)
 
 
 @app.route('/api/users/<username>/password', methods=['PUT'])
@@ -350,7 +376,7 @@ def change_password(username):
 
     try:
         conn = get_conn(); cur = conn.cursor()
-        cur.execute('SELECT password FROM users WHERE username=%s', (username,))
+        execute_query(cur, 'SELECT password FROM users WHERE username=%s', (username,))
         row = cur.fetchone()
         if not row:
             cur.close(); conn.close()
@@ -373,7 +399,7 @@ def change_password(username):
 
         # Set new bcrypt-hashed password
         newhash = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-        cur.execute('UPDATE users SET password=%s WHERE username=%s', (newhash, username))
+        execute_query(cur, 'UPDATE users SET password=%s WHERE username=%s', (newhash, username))
         conn.commit(); cur.close(); conn.close()
         return jsonify({'status': 'ok'})
     except Exception as e:
@@ -386,7 +412,7 @@ def delete_user(username):
     try:
         conn = get_conn()
         cur = conn.cursor()
-        cur.execute('DELETE FROM users WHERE username=%s', (username,))
+        execute_query(cur, 'DELETE FROM users WHERE username=%s', (username,))
         conn.commit()
         cur.close()
         conn.close()

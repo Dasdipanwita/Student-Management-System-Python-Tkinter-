@@ -271,6 +271,14 @@ class Student:
             try:
                 conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
                 my_cursor = conn.cursor()
+                my_cursor = conn.cursor()
+                # Check if StudentID already exists to avoid UNIQUE constraint error
+                my_cursor.execute("SELECT COUNT(*) FROM student WHERE StudentID=%s", (self.va_std_id.get(),))
+                if my_cursor.fetchone()[0] > 0:
+                    messagebox.showerror("Error", "StudentID already exists.", parent=self.root)
+                    conn.close()
+                    return
+
                 my_cursor.execute("INSERT INTO student VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", (
                     self.var_dep.get(),
                     self.var_course.get(),

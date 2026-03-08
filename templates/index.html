@@ -10,8 +10,11 @@
   </head>
   <body class="p-4">
     <div class="container">
-      <div class="d-flex justify-content-between mb-3">
-        <h1 class="mb-0">Student Management</h1>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center">
+          <img src="/college_images/logo.png" alt="logo" style="height:56px; margin-right:12px; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.1)">
+          <h1 class="mb-0">Student Management</h1>
+        </div>
         <div>
           <button id="btnChangePw" class="btn btn-outline-warning me-2 d-none">Change Password</button>
           <button id="btnLogin" class="btn btn-outline-primary me-2">Login</button>
@@ -24,6 +27,10 @@
         <button id="btnUsers" class="btn btn-secondary d-none">User Management</button>
         <button id="btnExportCSV" class="btn btn-success">Export CSV</button>
         <button id="btnExportPDF" class="btn btn-success">Export PDF</button>
+      </div>
+
+      <div class="mb-4 text-center">
+        <img src="/college_images/student.png" alt="hero" style="max-width:220px; opacity:0.95;">
       </div>
 
       <div class="table-responsive">
@@ -192,7 +199,7 @@
             <form id="userForm" class="d-flex gap-2 mb-3">
               <input class="form-control" name="username" placeholder="username" required>
               <input class="form-control" name="password" placeholder="password" required>
-              <select class="form-select" name="role"><option value="user">user</option><option value="admin">admin</option></select>
+              <select class="form-select" name="role"><option value="admin">admin</option></select>
               <button class="btn btn-primary" type="button" onclick="createUser()">Create</button>
             </form>
             <div><table class="table table-sm" id="usersTable"><thead><tr><th>Username</th><th>Role</th><th></th></tr></thead><tbody></tbody></table></div>

@@ -124,13 +124,19 @@ async function loadTable(){
       error: function(xhr){ if(xhr.status===401){ alert('Please login first'); window.location='/'; } }
     },
     columns: [
-      {data:'StudentID'}, {data:'Name'}, {data:'Dep'}, {data:'Course'}, {data:'Year'}, {data:'Roll'}, {data:'Phone'}, {data:'Email'},
+      {data:'StudentID'}, {data:'Name'}, {data:'Dep'}, {data:'Course'}, {data:'Year'}, {data:'Roll'},
+      {data:'Phone', render: function(data,type,row){ if(role==='admin') return data||''; return data? 'Hidden' : ''; } },
+      {data:'Email', render: function(data,type,row){ if(role==='admin') return data||''; return data? 'Hidden' : ''; } },
       {data:null, orderable:false, render: function(data,type,row){
+        if(role!=='admin') return '<span class="text-muted">No actions</span>';
         let buttons = '<button class="btn btn-sm btn-info" onclick="editRow(\''+row.StudentID+'\')">Edit</button> ';
         buttons += '<button class="btn btn-sm btn-danger" onclick="deleteRow(\''+row.StudentID+'\')">Delete</button>';
-        if(role!=='admin') return '<span class="text-muted">No actions</span>';
         return buttons;
       }}
+    ],
+    // hide Actions column entirely for non-admins
+    columnDefs: [
+      { targets: -1, visible: role==='admin' }
     ],
     // no DataTables export buttons here; use the top-level Export CSV/PDF buttons instead
   });
@@ -243,7 +249,13 @@ window.addEventListener('load', ()=>{
   // custom search removed
   // set initial UI
   updateUI();
-  if(token) loadTable();
+  // Redirect to login if not authenticated or not admin
+  if(!token || role !== 'admin'){
+    setAuth(null, null);
+    window.location.href = '/?msg=admin_only';
+    return;
+  }
+  loadTable();
 });
 
 // Change password UI
