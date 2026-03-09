@@ -23,6 +23,8 @@ except Exception:
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 
+SQLITE_PATH = os.environ.get('SQLITE_PATH', 'students.db')
+
 DB_CONFIG = dict(
     host=os.environ.get('DB_HOST', 'localhost'),
     user=os.environ.get('DB_USER', 'root'),
@@ -41,7 +43,7 @@ def get_conn():
         return conn
     except Exception:
         USE_SQLITE = True
-        return sqlite3.connect('students.db')
+        return sqlite3.connect(SQLITE_PATH)
 
 
 def execute_query(cur, query, params=None):
@@ -428,4 +430,6 @@ def delete_user(username):
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'true').lower() == 'true'
+    app.run(host='0.0.0.0', port=port, debug=debug, use_reloader=False)

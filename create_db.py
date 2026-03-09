@@ -1,13 +1,36 @@
 import mysql.connector
 import sqlite3
 import bcrypt
+import os
+
+
+SQLITE_PATH = os.environ.get('SQLITE_PATH', 'students.db')
+
+
+def mysql_root_config():
+    return {
+        'host': os.environ.get('DB_HOST', 'localhost'),
+        'user': os.environ.get('DB_USER', 'root'),
+        'password': os.environ.get('DB_PASSWORD', 'Dipa#123'),
+    }
+
+
+def mysql_app_config():
+    config = mysql_root_config()
+    config['database'] = os.environ.get('DB_NAME', 'mydata')
+    return config
+
+
+def get_bootstrap_admin_password():
+    return os.environ.get('ADMIN_PASSWORD', 'admin123').encode('utf-8')
 
 def ensure_db():
     try:
-        conn = mysql.connector.connect(host='localhost', user='root', password='Dipa#123')
+        conn = mysql.connector.connect(**mysql_root_config())
         cursor = conn.cursor()
-        cursor.execute("CREATE DATABASE IF NOT EXISTS mydata")
-        cursor.execute("USE mydata")
+        database_name = mysql_app_config()['database']
+        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {database_name}")
+        cursor.execute(f"USE {database_name}")
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS student (
                 Dep VARCHAR(50),
@@ -35,7 +58,7 @@ def ensure_db():
         )
         cursor.execute("SELECT COUNT(*) FROM users WHERE username='admin'")
         if cursor.fetchone()[0] == 0:
-            pw = 'admin123'.encode('utf-8')
+            pw = get_bootstrap_admin_password()
             hashed = bcrypt.hashpw(pw, bcrypt.gensalt())
             cursor.execute("INSERT INTO users (username, password, role) VALUES (%s, %s, %s)", ('admin', hashed.decode('utf-8'), 'admin'))
         conn.commit()
@@ -44,7 +67,7 @@ def ensure_db():
         print("Database 'mydata' and table 'student' ensured (MySQL).")
     except Exception as e:
         print("MySQL unavailable, switching to SQLite.")
-        conn = sqlite3.connect('students.db')
+        conn = sqlite3.connect(SQLITE_PATH)
         cursor = conn.cursor()
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS student (
@@ -73,7 +96,7 @@ def ensure_db():
         )
         cursor.execute("SELECT COUNT(*) FROM users WHERE username=?", ('admin',))
         if cursor.fetchone()[0] == 0:
-            pw = 'admin123'.encode('utf-8')
+            pw = get_bootstrap_admin_password()
             hashed = bcrypt.hashpw(pw, bcrypt.gensalt())
             cursor.execute("INSERT INTO users (username, password, role) VALUES (?, ?, ?)", ('admin', hashed.decode('utf-8'), 'admin'))
         conn.commit()
