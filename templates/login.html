@@ -3,51 +3,404 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login - Student Management</title>
+    <title>Login – Student Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Inter, system-ui, -apple-system, Arial, sans-serif;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      /* Animated floating circles in background */
+      .bg-circles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+      .bg-circles span {
+        position: absolute; border-radius: 50%;
+        background: rgba(99, 179, 237, 0.07);
+        animation: float 18s infinite ease-in-out;
+      }
+      .bg-circles span:nth-child(1)  { width:350px; height:350px; top:-80px;  left:-80px;  animation-delay:0s;  }
+      .bg-circles span:nth-child(2)  { width:200px; height:200px; top:60%;    right:-60px; animation-delay:4s;  background: rgba(167,139,250,0.07); }
+      .bg-circles span:nth-child(3)  { width:140px; height:140px; bottom:40px;left:15%;    animation-delay:8s;  background: rgba(99,179,237,0.05); }
+      .bg-circles span:nth-child(4)  { width:260px; height:260px; top:30%;    left:55%;    animation-delay:2s;  background: rgba(167,139,250,0.04); }
+      @keyframes float {
+        0%,100% { transform: translateY(0) scale(1); }
+        50%      { transform: translateY(-28px) scale(1.04); }
+      }
+
+      /* Card */
+      .login-wrapper { position: relative; z-index: 1; width: 100%; max-width: 420px; padding: 16px; animation: slideUp .5s ease both; }
+      @keyframes slideUp {
+        from { opacity: 0; transform: translateY(32px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .login-card {
+        background: rgba(255,255,255,0.06);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 20px;
+        padding: 40px 36px 32px;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+        color: #fff;
+      }
+
+      /* Avatar ring */
+      .avatar-ring {
+        width: 76px; height: 76px; border-radius: 50%;
+        background: linear-gradient(135deg, #63b3ed, #a78bfa);
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 16px;
+        box-shadow: 0 0 0 6px rgba(99,179,237,0.18);
+      }
+      .avatar-ring img { width: 46px; height: 46px; border-radius: 50%; }
+
+      .login-card h3 { font-weight: 700; font-size: 1.5rem; color: #fff; margin-bottom: 4px; }
+      .login-card .subtitle { color: rgba(255,255,255,0.55); font-size: .91rem; margin-bottom: 28px; }
+
+      /* Input group */
+      .input-group-styled {
+        position: relative; margin-bottom: 16px;
+      }
+      .input-group-styled .input-icon {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        color: rgba(255,255,255,0.4); font-size: 1.05rem; pointer-events: none;
+        transition: color .2s;
+      }
+      .input-group-styled input {
+        width: 100%;
+        background: rgba(255,255,255,0.08);
+        border: 1.5px solid rgba(255,255,255,0.14);
+        border-radius: 10px;
+        color: #fff;
+        font-size: .97rem;
+        padding: 13px 42px 13px 40px;
+        transition: border-color .25s, background .25s, box-shadow .25s;
+        outline: none;
+      }
+      .input-group-styled input::placeholder { color: rgba(255,255,255,0.35); }
+      .input-group-styled input:focus {
+        border-color: #63b3ed;
+        background: rgba(99,179,237,0.1);
+        box-shadow: 0 0 0 3px rgba(99,179,237,0.18);
+      }
+      .input-group-styled input:focus + .input-icon,
+      .input-group-styled:focus-within .input-icon { color: #63b3ed; }
+      /* eye toggle */
+      .toggle-eye {
+        position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+        color: rgba(255,255,255,0.4); cursor: pointer; font-size: 1.05rem;
+        background: none; border: none; padding: 0; transition: color .2s;
+        z-index: 2;
+      }
+      .toggle-eye:hover { color: #63b3ed; }
+
+      /* Remember + Forgot row */
+      .extras-row {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 20px; font-size: .875rem;
+      }
+      .extras-row label { color: rgba(255,255,255,0.65); cursor: pointer; display: flex; align-items: center; gap: 7px; }
+      .extras-row input[type=checkbox] {
+        width: 16px; height: 16px; accent-color: #63b3ed; cursor: pointer;
+      }
+      .forgot-link {
+        color: #63b3ed; text-decoration: none; font-weight: 500; transition: color .2s;
+      }
+      .forgot-link:hover { color: #a78bfa; text-decoration: underline; }
+
+      /* Sign-in button */
+      .btn-signin {
+        width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 1rem;
+        font-weight: 700; letter-spacing: .4px; cursor: pointer;
+        background: linear-gradient(90deg, #63b3ed, #a78bfa);
+        color: #fff;
+        box-shadow: 0 6px 22px rgba(99,179,237,0.3);
+        transition: opacity .2s, transform .15s, box-shadow .2s;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn-signin:hover  { opacity: .92; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(99,179,237,0.38); }
+      .btn-signin:active { transform: translateY(0); }
+      .btn-signin:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+      /* Spinner */
+      .spinner { display:none; width:18px; height:18px; border:2.5px solid rgba(255,255,255,0.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* Message box */
+      #msgBox {
+        margin-top: 20px; padding: 11px 14px; border-radius: 9px;
+        font-size: .875rem; text-align: center; display: none;
+      }
+      #msgBox.info    { background: rgba(99,179,237,0.13);  color: rgba(255,255,255,0.6);  display: block; }
+      #msgBox.error   { background: rgba(239,68,68,0.18);   color: #fca5a5;                 display: block; }
+      #msgBox.warning { background: rgba(251,191,36,0.15);  color: #fde68a;                 display: block; }
+
+      /* Divider */
+      .divider { border-color: rgba(255,255,255,0.1); margin: 22px 0 16px; }
+
+      .footer-note { color: rgba(255,255,255,0.38); font-size: .8rem; text-align: center; }
+
+      /* ---- Forgot Password Modal ---- */
+      .modal-backdrop-custom {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(4px); z-index: 1000;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none; transition: opacity .25s;
+      }
+      .modal-backdrop-custom.show { opacity: 1; pointer-events: all; }
+      .forgot-modal {
+        background: #1a2340; border: 1px solid rgba(255,255,255,0.13);
+        border-radius: 16px; padding: 32px 28px; width: 100%; max-width: 360px;
+        color: #fff; transform: scale(.94); transition: transform .25s;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      }
+      .modal-backdrop-custom.show .forgot-modal { transform: scale(1); }
+      .forgot-modal h5 { font-weight: 700; margin-bottom: 8px; }
+      .forgot-modal p  { color: rgba(255,255,255,0.55); font-size: .88rem; margin-bottom: 20px; }
+      .forgot-modal input {
+        width: 100%; background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.14);
+        border-radius: 9px; color: #fff; font-size: .96rem; padding: 12px 14px;
+        outline: none; transition: border-color .2s;
+      }
+      .forgot-modal input:focus { border-color: #63b3ed; }
+      .forgot-modal input::placeholder { color: rgba(255,255,255,0.3); }
+      .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+      .btn-modal-cancel {
+        flex: 1; padding: 11px; border-radius: 9px; border: 1.5px solid rgba(255,255,255,0.18);
+        background: transparent; color: rgba(255,255,255,0.7); font-weight: 600; cursor: pointer; transition: background .2s;
+      }
+      .btn-modal-cancel:hover { background: rgba(255,255,255,0.08); }
+      .btn-modal-submit {
+        flex: 2; padding: 11px; border-radius: 9px; border: none;
+        background: linear-gradient(90deg, #63b3ed, #a78bfa); color: #fff;
+        font-weight: 700; cursor: pointer; transition: opacity .2s;
+      }
+      .btn-modal-submit:hover { opacity: .88; }
+      #forgotMsg { font-size: .84rem; margin-top: 10px; min-height: 20px; text-align: center; }
+    </style>
   </head>
-  <body style="background: linear-gradient(135deg,#f5f7fa,#c3cfe2);">
-    <div class="d-flex align-items-center justify-content-center" style="min-height:100vh;">
-      <div class="card shadow-sm p-4" style="width:420px; border-radius:12px;">
-        <div class="text-center mb-3">
-          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="logo" style="width:64px;opacity:0.9">
-          <h3 class="mt-2">Student Management</h3>
-          <p class="text-muted">Sign in to manage students</p>
+  <body>
+
+    <!-- Background circles -->
+    <div class="bg-circles">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Login card -->
+    <div class="login-wrapper">
+      <div class="login-card">
+
+        <!-- Avatar -->
+        <div class="text-center">
+          <div class="avatar-ring">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="logo">
+          </div>
+          <h3>Student Management</h3>
+          <p class="subtitle">Sign in to manage students</p>
         </div>
 
-        <form id="loginForm">
-          <div class="mb-2"><input class="form-control form-control-lg" name="username" placeholder="Username" required></div>
-          <div class="mb-2"><input class="form-control form-control-lg" name="password" placeholder="Password" type="password" required></div>
-          <div class="d-grid">
-            <button type="button" class="btn btn-primary btn-lg" onclick="doLogin()">Sign In</button>
+        <!-- Form -->
+        <form id="loginForm" onsubmit="return false;">
+
+          <!-- Username -->
+          <div class="input-group-styled">
+            <i class="bi bi-person-fill input-icon"></i>
+            <input id="usernameInput" name="username" type="text" placeholder="Username" autocomplete="username" required>
           </div>
+
+          <!-- Password -->
+          <div class="input-group-styled">
+            <i class="bi bi-lock-fill input-icon"></i>
+            <input id="passwordInput" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+            <button type="button" class="toggle-eye" id="eyeBtn" title="Show/hide password" onclick="togglePwd()">
+              <i class="bi bi-eye-fill" id="eyeIcon"></i>
+            </button>
+          </div>
+
+          <!-- Remember me + Forgot -->
+          <div class="extras-row">
+            <label>
+              <input type="checkbox" id="rememberMe">
+              Remember me
+            </label>
+            <a href="#" class="forgot-link" onclick="openForgot(event)">Forgot password?</a>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-signin" id="signInBtn" onclick="doLogin()">
+            <span class="spinner" id="spinner"></span>
+            <span id="btnText"><i class="bi bi-box-arrow-in-right"></i>&nbsp; Sign In</span>
+          </button>
+
         </form>
 
-        <div id="msgBox" class="mt-3 text-center text-muted small">No admin account? The registration option will be shown automatically.</div>
+        <hr class="divider">
+
+        <!-- Info message -->
+        <div id="msgBox" class="info">
+          <i class="bi bi-info-circle"></i>
+          No admin account? The registration option will be shown automatically.
+        </div>
+
+        <p class="footer-note mt-3 mb-0">Student Management System &copy; 2026</p>
       </div>
     </div>
 
-    <script>
-      // If already logged in as admin, go straight to /app
-      const _t = localStorage.getItem('token'), _r = localStorage.getItem('role');
-      if(_t && _r === 'admin') window.location.href = '/app';
+    <!-- Forgot Password Modal -->
+    <div class="modal-backdrop-custom" id="forgotBackdrop" onclick="closeForgotOutside(event)">
+      <div class="forgot-modal" id="forgotModal">
+        <h5><i class="bi bi-shield-lock me-2" style="color:#63b3ed;"></i>Reset Password</h5>
+        <p>Enter your admin username. Your system administrator will need to reset the password manually.</p>
+        <input type="text" id="forgotUsername" placeholder="Enter your username" autocomplete="off">
+        <div id="forgotMsg"></div>
+        <div class="modal-actions">
+          <button class="btn-modal-cancel" onclick="closeForgot()">Cancel</button>
+          <button class="btn-modal-submit" onclick="submitForgot()">
+            <i class="bi bi-send"></i> Submit Request
+          </button>
+        </div>
+      </div>
+    </div>
 
-      // Show friendly message when redirected from /app
-      const _params = new URLSearchParams(window.location.search);
-      if(_params.get('msg') === 'admin_only'){
-        const mb = document.getElementById('msgBox');
-        mb.innerHTML = '<span class="text-danger fw-semibold">Admin login required to access the dashboard.</span>';
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // ── Auto-redirect if already logged in ──
+      const _t = localStorage.getItem('token'), _r = localStorage.getItem('role');
+      if (_t && _r === 'admin') window.location.href = '/app';
+
+      // ── Remember Me: restore saved username ──
+      const savedUser = localStorage.getItem('rememberedUser');
+      if (savedUser) {
+        document.getElementById('usernameInput').value = savedUser;
+        document.getElementById('rememberMe').checked = true;
       }
 
-      async function doLogin(){
-        const f = document.getElementById('loginForm'); const fd = new FormData(f); const obj={}; fd.forEach((v,k)=>obj[k]=v);
-        const res = await fetch('/api/login',{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj)});
-        const j = await res.json();
-        if(!res.ok){ alert(j.error||'Login failed'); return }
-        localStorage.setItem('token', j.token);
-        localStorage.setItem('role', j.role);
-        localStorage.setItem('username', j.username||'');
-        window.location.href = '/app';
+      // ── Handle ?msg= redirects ──
+      const _params = new URLSearchParams(window.location.search);
+      if (_params.get('msg') === 'admin_only') {
+        showMsg('Admin login required to access the dashboard.', 'warning');
+      }
+
+      // ── Show/Hide password ──
+      function togglePwd() {
+        const inp = document.getElementById('passwordInput');
+        const ico = document.getElementById('eyeIcon');
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          ico.className = 'bi bi-eye-slash-fill';
+        } else {
+          inp.type = 'password';
+          ico.className = 'bi bi-eye-fill';
+        }
+      }
+
+      // ── Login logic ──
+      async function doLogin() {
+        const username = document.getElementById('usernameInput').value.trim();
+        const password = document.getElementById('passwordInput').value;
+        if (!username || !password) {
+          showMsg('<i class="bi bi-exclamation-triangle-fill me-1"></i> Please fill in all fields.', 'error');
+          return;
+        }
+
+        setLoading(true);
+        hideMsg();
+
+        try {
+          const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+          const j = await res.json();
+
+          if (!res.ok) {
+            showMsg('<i class="bi bi-x-circle-fill me-1"></i> ' + (j.error || 'Login failed. Please try again.'), 'error');
+            setLoading(false);
+            return;
+          }
+
+          // Handle Remember Me
+          if (document.getElementById('rememberMe').checked) {
+            localStorage.setItem('rememberedUser', username);
+          } else {
+            localStorage.removeItem('rememberedUser');
+          }
+
+          localStorage.setItem('token', j.token);
+          localStorage.setItem('role', j.role);
+          localStorage.setItem('username', j.username || '');
+
+          showMsg('<i class="bi bi-check-circle-fill me-1"></i> Login successful! Redirecting…', 'info');
+          setTimeout(() => { window.location.href = '/app'; }, 700);
+
+        } catch (err) {
+          showMsg('<i class="bi bi-wifi-off me-1"></i> Network error. Please check your connection.', 'error');
+          setLoading(false);
+        }
+      }
+
+      // Allow Enter key to submit
+      document.getElementById('loginForm').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') doLogin();
+      });
+
+      // ── Loading state ──
+      function setLoading(on) {
+        const btn = document.getElementById('signInBtn');
+        const sp  = document.getElementById('spinner');
+        const tx  = document.getElementById('btnText');
+        btn.disabled = on;
+        sp.style.display  = on ? 'block' : 'none';
+        tx.style.opacity  = on ? '0.5'   : '1';
+      }
+
+      // ── Message helper ──
+      function showMsg(html, type) {
+        const mb = document.getElementById('msgBox');
+        mb.innerHTML = html;
+        mb.className = type;  // 'info' | 'error' | 'warning'
+      }
+      function hideMsg() { document.getElementById('msgBox').style.display = 'none'; }
+
+      // ── Forgot Password Modal ──
+      function openForgot(e) {
+        e.preventDefault();
+        document.getElementById('forgotUsername').value = document.getElementById('usernameInput').value;
+        document.getElementById('forgotMsg').innerHTML = '';
+        document.getElementById('forgotBackdrop').classList.add('show');
+      }
+      function closeForgot() {
+        document.getElementById('forgotBackdrop').classList.remove('show');
+      }
+      function closeForgotOutside(e) {
+        if (e.target === document.getElementById('forgotBackdrop')) closeForgot();
+      }
+      function submitForgot() {
+        const u = document.getElementById('forgotUsername').value.trim();
+        const msgEl = document.getElementById('forgotMsg');
+        if (!u) {
+          msgEl.innerHTML = '<span style="color:#fca5a5;">Please enter your username.</span>';
+          return;
+        }
+        // Since this demo app has no email service, show a contact-admin message
+        msgEl.innerHTML = '<span style="color:#86efac;"><i class="bi bi-check-circle-fill me-1"></i>Request noted for <strong>' +
+          escHtml(u) + '</strong>. Please contact your administrator to reset the password.</span>';
+      }
+
+      // XSS-safe HTML escaping for user input reflected into DOM
+      function escHtml(str) {
+        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
       }
     </script>
   </body>

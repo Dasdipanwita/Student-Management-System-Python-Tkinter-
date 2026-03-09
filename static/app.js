@@ -38,8 +38,8 @@ function updateUI(){
   }
   // show change-password for any logged-in user
   if(token) document.getElementById('btnChangePw').classList.remove('d-none'); else document.getElementById('btnChangePw').classList.add('d-none');
-  if(token){ document.getElementById('btnLogin').classList.add('d-none'); document.getElementById('btnLogout').classList.remove('d-none'); }
-  else { document.getElementById('btnLogin').classList.remove('d-none'); document.getElementById('btnLogout').classList.add('d-none'); }
+  if(token) document.getElementById('btnLogout').classList.remove('d-none');
+  else document.getElementById('btnLogout').classList.add('d-none');
 }
 
 function openModal(id){
@@ -64,7 +64,7 @@ function openModal(id){
       if(active && el.contains(active)){
         try{ active.blur(); }catch(e){}
       }
-      const after = document.getElementById('btnAdd') || document.getElementById('btnLogin') || document.body;
+      const after = document.getElementById('btnAdd') || document.getElementById('btnLogout') || document.body;
       if(after) try{ after.focus(); }catch(e){}
     }catch(e){}
   }, {once:true});
@@ -79,7 +79,7 @@ function closeModal(id){
   if(!inst) inst = new bootstrap.Modal(el);
   // Move focus to a visible control BEFORE hiding so a focused descendant isn't hidden
   try{
-    const after = document.getElementById('btnAdd') || document.getElementById('btnLogin') || document.body;
+    const after = document.getElementById('btnAdd') || document.getElementById('btnLogout') || document.body;
     // If a descendant of the modal is focused, blur it before hiding to avoid aria-hidden conflicts
     try{
       const active = document.activeElement;
@@ -102,18 +102,6 @@ function openAdd(){
   openModal('studentModal');
 }
 
-async function doLogin(){
-  const form = document.getElementById('loginForm');
-  const fd = new FormData(form); const obj = {};
-  fd.forEach((v,k)=>obj[k]=v);
-  const res = await fetch('/api/login',{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj)});
-  const j = await res.json();
-  if(!res.ok){ alert(j.error||'Login failed'); return }
-  setAuth(j.token, j.role, j.username);
-  closeModal('loginModal');
-  loadTable();
-}
-
 function logout(){ setAuth(null,null); loadTable(); }
 
 async function loadTable(){
@@ -128,9 +116,9 @@ async function loadTable(){
       {data:'Phone', render: function(data,type,row){ if(role==='admin') return data||''; return data? 'Hidden' : ''; } },
       {data:'Email', render: function(data,type,row){ if(role==='admin') return data||''; return data? 'Hidden' : ''; } },
       {data:null, orderable:false, render: function(data,type,row){
-        if(role!=='admin') return '<span class="text-muted">No actions</span>';
-        let buttons = '<button class="btn btn-sm btn-info" onclick="editRow(\''+row.StudentID+'\')">Edit</button> ';
-        buttons += '<button class="btn btn-sm btn-danger" onclick="deleteRow(\''+row.StudentID+'\')">Delete</button>';
+        if(role!=='admin') return '<span style="color:rgba(255,255,255,0.35);font-size:.82rem;">No actions</span>';
+        let buttons = '<button class="btn-edit" onclick="editRow(\''+row.StudentID+'\')"><i class="bi bi-pencil-fill"></i> Edit</button>';
+        buttons += '<button class="btn-del" onclick="deleteRow(\''+row.StudentID+'\')"><i class="bi bi-trash-fill"></i> Delete</button>';
         return buttons;
       }}
     ],
@@ -142,8 +130,7 @@ async function loadTable(){
   });
 }
 
-function showLogin(){ openModal('loginModal'); }
-function closeLogin(){ closeModal('loginModal'); }
+function showLogin(){ window.location.href = '/'; }
 
 async function submitStudent(){
   const form = document.getElementById('studentForm');
@@ -191,7 +178,7 @@ async function editRow(id){
   document.getElementById('modalTitle').innerText='Edit Student';
   openModal('studentModal');
   // change submit handler to PUT
-  const saveBtn = document.querySelector('#studentModal .modal-footer .btn-primary');
+  const saveBtn = document.getElementById('btnSaveStudent');
   saveBtn.onclick = async function(){
     const fd = new FormData(form); const obj = {}; fd.forEach((v,k)=>obj[k]=v);
     if(!obj.Email || !/[^@]+@[^@]+\.[^@]+/.test(obj.Email)){ alert('Invalid email'); return }
@@ -227,8 +214,8 @@ async function loadUsers(){
   data.forEach(u=>{
     const tr=document.createElement('tr');
     const actions = [];
-    actions.push(`<button class="btn btn-sm btn-danger" onclick="delUser('${u.username}')">Delete</button>`);
-    actions.push(`<button class="btn btn-sm btn-warning ms-1" onclick="openChangePw('${u.username}')">Reset PW</button>`);
+    actions.push(`<button class="btn-del" onclick="delUser('${u.username}')"><i class="bi bi-trash-fill"></i> Delete</button>`);
+    actions.push(`<button class="btn-edit" style="margin-left:6px;" onclick="openChangePw('${u.username}')"><i class="bi bi-key-fill"></i> Reset PW</button>`);
     tr.innerHTML=`<td>${u.username}</td><td>${u.role}</td><td>${actions.join(' ')}</td>`;
     tbody.appendChild(tr);
   })
@@ -238,14 +225,13 @@ async function delUser(u){ if(!confirm('Delete '+u+'?')) return; const res=await
 
 // init
 window.addEventListener('load', ()=>{
-  document.getElementById('btnLogin').onclick = showLogin;
   document.getElementById('btnLogout').onclick = logout;
   document.getElementById('btnAdd').onclick = openAdd;
   document.getElementById('btnUsers').onclick = openUsers;
   document.getElementById('btnExportCSV').onclick = ()=>{ window.location='/api/export/csv' };
   document.getElementById('btnExportPDF').onclick = ()=>{ window.location='/api/export/pdf' };
   document.getElementById('btnChangePw').onclick = ()=>{ openChangePw() };
-  document.querySelector('#studentModal .modal-footer .btn-primary').onclick = submitStudent;
+  document.getElementById('btnSaveStudent').onclick = submitStudent;
   // custom search removed
   // set initial UI
   updateUI();

@@ -3,162 +3,357 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Student Management (Web)</title>
+    <title>Student Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css">
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0; min-height: 100vh;
+        font-family: 'Segoe UI', Inter, system-ui, -apple-system, Arial, sans-serif;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+        background-attachment: fixed;
+        color: #e2e8f0;
+      }
+
+      /* ── Animated background circles ── */
+      .bg-circles { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+      .bg-circles span { position:absolute; border-radius:50%; background:rgba(99,179,237,0.06); animation:float 20s infinite ease-in-out; }
+      .bg-circles span:nth-child(1){ width:420px;height:420px;top:-100px;left:-120px;animation-delay:0s; }
+      .bg-circles span:nth-child(2){ width:240px;height:240px;top:55%;right:-70px;animation-delay:5s;background:rgba(167,139,250,0.06); }
+      .bg-circles span:nth-child(3){ width:160px;height:160px;bottom:60px;left:18%;animation-delay:10s;background:rgba(99,179,237,0.04); }
+      .bg-circles span:nth-child(4){ width:300px;height:300px;top:28%;left:58%;animation-delay:3s;background:rgba(167,139,250,0.04); }
+      @keyframes float{ 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-30px) scale(1.04);} }
+
+      /* ── Navbar ── */
+      .dash-nav {
+        position: sticky; top: 0; z-index: 100;
+        background: rgba(15,52,96,0.55);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        padding: 0 28px;
+        height: 68px;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .dash-nav .brand {
+        display: flex; align-items: center; gap: 12px;
+        text-decoration: none;
+      }
+      .dash-nav .brand img { height: 44px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+      .dash-nav .brand span { font-size: 1.3rem; font-weight: 700; color: #fff; letter-spacing: .3px; }
+      .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+      /* ── Buttons ── */
+      .btn-grad {
+        background: linear-gradient(90deg,#63b3ed,#a78bfa); color:#fff; border:none;
+        border-radius:9px; padding:9px 18px; font-weight:600; font-size:.87rem;
+        cursor:pointer; transition:opacity .2s, transform .15s, box-shadow .2s;
+        box-shadow:0 4px 14px rgba(99,179,237,0.25); display:inline-flex; align-items:center; gap:6px;
+      }
+      .btn-grad:hover{ opacity:.9; transform:translateY(-1px); box-shadow:0 8px 20px rgba(99,179,237,0.32); }
+      .btn-grad:active{ transform:translateY(0); }
+
+      .btn-ghost {
+        background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.75); border:1.5px solid rgba(255,255,255,0.14);
+        border-radius:9px; padding:8px 16px; font-weight:600; font-size:.87rem;
+        cursor:pointer; transition:background .2s, color .2s; display:inline-flex; align-items:center; gap:6px;
+      }
+      .btn-ghost:hover{ background:rgba(255,255,255,0.13); color:#fff; }
+
+      .btn-danger-soft {
+        background:rgba(239,68,68,0.15); color:#fca5a5; border:1.5px solid rgba(239,68,68,0.25);
+        border-radius:9px; padding:8px 16px; font-weight:600; font-size:.87rem;
+        cursor:pointer; transition:background .2s; display:inline-flex; align-items:center; gap:6px;
+      }
+      .btn-danger-soft:hover{ background:rgba(239,68,68,0.28); }
+
+      .btn-warning-soft {
+        background:rgba(251,191,36,0.1); color:#fde68a; border:1.5px solid rgba(251,191,36,0.22);
+        border-radius:9px; padding:8px 16px; font-weight:600; font-size:.87rem;
+        cursor:pointer; transition:background .2s; display:inline-flex; align-items:center; gap:6px;
+      }
+      .btn-warning-soft:hover{ background:rgba(251,191,36,0.22); }
+
+      /* ── Page content ── */
+      .page-content { position:relative; z-index:1; padding: 28px 32px; }
+
+      /* ── Action bar ── */
+      .action-bar {
+        display:flex; flex-wrap:wrap; gap:10px;
+        background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.09);
+        border-radius:14px; padding:16px 20px; margin-bottom:24px;
+        backdrop-filter: blur(8px);
+      }
+
+      /* ── Hero banner ── */
+      .hero-banner {
+        border-radius:16px; overflow:hidden; margin-bottom:26px;
+        background:linear-gradient(90deg,rgba(99,179,237,0.12),rgba(167,139,250,0.12));
+        border:1px solid rgba(255,255,255,0.08);
+        display:flex; align-items:center; justify-content:space-between; padding:20px 30px;
+        backdrop-filter:blur(6px);
+      }
+      .hero-banner h2{ font-weight:700; font-size:1.35rem; color:#fff; margin:0 0 4px; }
+      .hero-banner p{ color:rgba(255,255,255,0.5); font-size:.9rem; margin:0; }
+      .hero-banner img{ height:140px; opacity:.92; border-radius:10px; object-fit:cover; }
+
+      /* ── Table card ── */
+      .table-card {
+        background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09);
+        border-radius:16px; padding:24px; backdrop-filter:blur(10px);
+      }
+
+      /* DataTable overrides */
+      .dataTables_wrapper { color:#e2e8f0; }
+      .dataTables_wrapper .dataTables_length label,
+      .dataTables_wrapper .dataTables_filter label,
+      .dataTables_wrapper .dataTables_info { color:rgba(255,255,255,0.55); font-size:.87rem; }
+      .dataTables_wrapper .dataTables_length select,
+      .dataTables_wrapper .dataTables_filter input {
+        background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.13);
+        border-radius:8px; color:#e2e8f0; padding:5px 10px; font-size:.87rem; outline:none;
+      }
+      .dataTables_wrapper .dataTables_filter input:focus { border-color:#63b3ed; }
+      .dataTables_wrapper .dataTables_paginate .paginate_button {
+        background:rgba(255,255,255,0.07)!important; border:1px solid rgba(255,255,255,0.1)!important;
+        border-radius:7px!important; color:#e2e8f0!important; margin:0 3px; padding:5px 12px!important;
+        transition:background .2s;
+      }
+      .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background:linear-gradient(90deg,#63b3ed,#a78bfa)!important; color:#fff!important;
+        border-color:transparent!important;
+      }
+      .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background:linear-gradient(90deg,#63b3ed,#a78bfa)!important; color:#fff!important;
+        border-color:transparent!important;
+      }
+      table.dataTable thead th {
+        background:rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.12)!important;
+        color:#93c5fd; font-weight:600; font-size:.85rem; text-transform:uppercase; letter-spacing:.5px;
+        padding:12px 14px!important;
+      }
+      table.dataTable tbody tr {
+        background:transparent; border-bottom:1px solid rgba(255,255,255,0.05);
+        transition:background .15s;
+      }
+      table.dataTable tbody tr:hover { background:rgba(99,179,237,0.07)!important; }
+      table.dataTable tbody td { color:#e2e8f0; padding:11px 14px!important; font-size:.9rem; vertical-align:middle; }
+      table.dataTable tbody tr.odd  { background:rgba(255,255,255,0.02); }
+      table.dataTable tbody tr.even { background:rgba(255,255,255,0.00); }
+
+      /* Row action buttons */
+      .btn-edit {
+        background:rgba(99,179,237,0.18); color:#63b3ed; border:1px solid rgba(99,179,237,0.3);
+        border-radius:7px; padding:4px 12px; font-size:.82rem; font-weight:600; cursor:pointer; transition:background .2s;
+      }
+      .btn-edit:hover{ background:rgba(99,179,237,0.32); }
+      .btn-del {
+        background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid rgba(239,68,68,0.25);
+        border-radius:7px; padding:4px 12px; font-size:.82rem; font-weight:600; cursor:pointer; transition:background .2s; margin-left:6px;
+      }
+      .btn-del:hover{ background:rgba(239,68,68,0.28); }
+
+      /* ── Modal base ── */
+      .modal-content {
+        background: #131c30 !important;
+        border: 1px solid rgba(255,255,255,0.12) !important;
+        border-radius: 16px !important;
+        color: #e2e8f0;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.6) !important;
+      }
+      .modal-header {
+        border-bottom: 1px solid rgba(255,255,255,0.09) !important;
+        padding: 18px 24px !important;
+      }
+      .modal-header .modal-title { font-weight: 700; color: #fff; }
+      .modal-header .btn-close { filter: invert(1) brightness(0.7); }
+      .modal-body { padding: 20px 24px !important; }
+      .modal-footer {
+        border-top: 1px solid rgba(255,255,255,0.09) !important;
+        padding: 14px 24px !important;
+        gap: 10px;
+      }
+
+      .modal-content .form-label { color: rgba(255,255,255,0.7); font-weight: 600; font-size: .85rem; margin-bottom: 5px; }
+      .modal-content .form-control,
+      .modal-content .form-select {
+        background: rgba(255,255,255,0.07) !important;
+        border: 1.5px solid rgba(255,255,255,0.13) !important;
+        border-radius: 9px !important;
+        color: #e2e8f0 !important;
+        font-size: .92rem;
+        padding: 10px 13px !important;
+        transition: border-color .2s, box-shadow .2s;
+      }
+      .modal-content .form-control::placeholder { color: rgba(255,255,255,0.3); }
+      .modal-content .form-control:focus,
+      .modal-content .form-select:focus {
+        border-color: #63b3ed !important;
+        box-shadow: 0 0 0 3px rgba(99,179,237,0.18) !important;
+        outline: none;
+        background: rgba(99,179,237,0.08) !important;
+      }
+      .modal-content .form-select option { background: #1a2340; color: #e2e8f0; }
+      .modal-content .invalid-feedback { font-size: .8rem; }
+
+      /* Users table inside modal */
+      #usersTable { color: #e2e8f0; border-collapse:separate; border-spacing:0; width:100%; }
+      #usersTable thead th { background:rgba(255,255,255,0.06); color:#93c5fd; font-size:.82rem; text-transform:uppercase; letter-spacing:.4px; padding:9px 12px; border-bottom:1px solid rgba(255,255,255,0.1); }
+      #usersTable tbody tr { border-bottom:1px solid rgba(255,255,255,0.06); }
+      #usersTable tbody td { padding:9px 12px; font-size:.88rem; }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar{ width:6px; height:6px; }
+      ::-webkit-scrollbar-track{ background:rgba(255,255,255,0.04); }
+      ::-webkit-scrollbar-thumb{ background:rgba(99,179,237,0.35); border-radius:4px; }
+
+      @media(max-width:600px){
+        .page-content{ padding:16px; }
+        .dash-nav{ padding:0 14px; }
+        .dash-nav .brand span{ font-size:1rem; }
+        .hero-banner img{ display:none; }
+      }
+    </style>
   </head>
-  <body class="p-4">
-    <div class="container">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <div class="d-flex align-items-center">
-          <img src="/college_images/logo.png" alt="logo" style="height:56px; margin-right:12px; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.1)">
-          <h1 class="mb-0">Student Management</h1>
-        </div>
+  <body>
+
+    <!-- Background circles -->
+    <div class="bg-circles"><span></span><span></span><span></span><span></span></div>
+
+    <!-- ── Navbar ── -->
+    <nav class="dash-nav">
+      <a class="brand" href="#">
+        <img src="/college_images/logo.png" alt="logo">
+        <span>Student Management</span>
+      </a>
+      <div class="nav-actions">
+        <button id="btnChangePw" class="btn-warning-soft d-none"><i class="bi bi-key-fill"></i> Change Password</button>
+        <button id="btnLogout"   class="btn-danger-soft d-none"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+    </nav>
+
+    <!-- ── Page content ── -->
+    <div class="page-content">
+
+      <!-- Action bar -->
+      <div class="action-bar">
+        <button id="btnAdd"       class="btn-grad d-none"><i class="bi bi-person-plus-fill"></i> Add Student</button>
+        <button id="btnUsers"     class="btn-ghost d-none"><i class="bi bi-people-fill"></i> User Management</button>
+        <button id="btnExportCSV" class="btn-ghost"><i class="bi bi-filetype-csv"></i> Export CSV</button>
+        <button id="btnExportPDF" class="btn-ghost"><i class="bi bi-file-earmark-pdf-fill"></i> Export PDF</button>
+      </div>
+
+      <!-- Hero banner -->
+      <div class="hero-banner">
         <div>
-          <button id="btnChangePw" class="btn btn-outline-warning me-2 d-none">Change Password</button>
-          <button id="btnLogin" class="btn btn-outline-primary me-2">Login</button>
-          <button id="btnLogout" class="btn btn-outline-secondary d-none">Logout</button>
+          <h2><i class="bi bi-mortarboard-fill me-2" style="color:#63b3ed;"></i>Student Records</h2>
+          <p>View, add, edit and export student data from one place.</p>
+        </div>
+        <img src="/college_images/student.png" alt="hero">
+      </div>
+
+      <!-- Table -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table id="studentTable" style="width:100%">
+            <thead>
+              <tr>
+                <th>StudentID</th><th>Name</th><th>Dept</th><th>Course</th>
+                <th>Year</th><th>Roll</th><th>Phone</th><th>Email</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="mb-3 d-flex gap-2">
-        <button id="btnAdd" class="btn btn-primary d-none">Add Student</button>
-        <button id="btnUsers" class="btn btn-secondary d-none">User Management</button>
-        <button id="btnExportCSV" class="btn btn-success">Export CSV</button>
-        <button id="btnExportPDF" class="btn btn-success">Export PDF</button>
-      </div>
+    </div><!-- /page-content -->
 
-      <div class="mb-4 text-center">
-        <img src="/college_images/student.png" alt="hero" style="max-width:220px; opacity:0.95;">
-      </div>
 
-      <div class="table-responsive">
-        <table class="table table-striped" id="studentTable" style="width:100%">
-          <thead>
-            <tr>
-              <th>StudentID</th>
-              <th>Name</th>
-              <th>Dept</th>
-              <th>Course</th>
-              <th>Year</th>
-              <th>Roll</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Modal -->
-    <div class="modal" tabindex="-1" id="studentModal">
-      <div class="modal-dialog modal-lg">
+    <!-- ══ Student Add/Edit Modal ══ -->
+    <div class="modal fade" tabindex="-1" id="studentModal">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="modalTitle">Add Student</h5>
+            <h5 class="modal-title" id="modalTitle"><i class="bi bi-person-fill me-2" style="color:#63b3ed;"></i>Add Student</h5>
             <button type="button" class="btn-close" onclick="closeModal()"></button>
           </div>
           <div class="modal-body">
             <form id="studentForm" class="needs-validation" novalidate>
               <div class="row gy-3">
                 <div class="col-md-4">
-                  <label class="form-label">StudentID</label>
+                  <label class="form-label">Student ID</label>
                   <input class="form-control" name="StudentID" placeholder="e.g. S2023001" required>
                   <div class="invalid-feedback">StudentID is required.</div>
                 </div>
-
                 <div class="col-md-4">
-                  <label class="form-label">Name</label>
+                  <label class="form-label">Full Name</label>
                   <input class="form-control" name="Name" placeholder="Full name" required>
                   <div class="invalid-feedback">Name is required.</div>
                 </div>
-
                 <div class="col-md-4">
                   <label class="form-label">Department</label>
                   <select class="form-select" name="Dep" required>
                     <option value="">Select Department</option>
-                    <option>CSE</option>
-                    <option>IT</option>
-                    <option>AIML</option>
-                    <option>ECE</option>
-                    <option>CE</option>
-                    <option>ME</option>
+                    <option>CSE</option><option>IT</option><option>AIML</option>
+                    <option>ECE</option><option>CE</option><option>ME</option>
                   </select>
                   <div class="invalid-feedback">Please select a department.</div>
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Course</label>
                   <select class="form-select" name="Course" required>
                     <option value="">Select Course</option>
-                    <option>FE</option>
-                    <option>SE</option>
-                    <option>TE</option>
-                    <option>BE</option>
+                    <option>FE</option><option>SE</option><option>TE</option><option>BE</option>
                   </select>
                   <div class="invalid-feedback">Please select a course.</div>
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Semester</label>
                   <select class="form-select" name="Semester" required>
                     <option value="">Select Semester</option>
-                    <option>Semester-1</option>
-                    <option>Semester-2</option>
+                    <option>Semester-1</option><option>Semester-2</option>
                   </select>
                   <div class="invalid-feedback">Please select a semester.</div>
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Year</label>
                   <input class="form-control" name="Year" placeholder="2023-2024">
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Roll</label>
                   <input class="form-control" name="Roll" placeholder="Roll number">
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Phone</label>
-                  <input class="form-control" name="Phone" placeholder="e.g. +1234567890">
+                  <input class="form-control" name="Phone" placeholder="+1234567890">
                   <div class="invalid-feedback">Enter a valid phone (7-15 digits).</div>
                 </div>
-
                 <div class="col-md-6">
                   <label class="form-label">Email</label>
                   <input class="form-control" name="Email" placeholder="email@example.com" required>
                   <div class="invalid-feedback">Enter a valid email address.</div>
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Division</label>
                   <select class="form-select" name="Division">
-                    <option value="">Select</option>
-                    <option>A</option>
-                    <option>B</option>
-                    <option>C</option>
+                    <option value="">Select</option><option>A</option><option>B</option><option>C</option>
                   </select>
                 </div>
-
                 <div class="col-md-3">
                   <label class="form-label">Gender</label>
                   <select class="form-select" name="Gender">
-                    <option value="">Select</option>
-                    <option>Male</option>
-                    <option>Female</option>
-                    <option>Other</option>
+                    <option value="">Select</option><option>Male</option><option>Female</option><option>Other</option>
                   </select>
                 </div>
-
                 <div class="col-12">
                   <label class="form-label">Address</label>
                   <input class="form-control" name="Address" placeholder="Street, City">
                 </div>
-
                 <div class="col-12">
                   <label class="form-label">Teacher</label>
                   <input class="form-control" name="Teacher" placeholder="Teacher name">
@@ -167,62 +362,75 @@
             </form>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeModal()">Close</button>
-            <button type="button" class="btn btn-primary">Save</button>
+            <button type="button" class="btn-ghost" onclick="closeModal()"><i class="bi bi-x-lg"></i> Close</button>
+            <button type="button" class="btn-grad" id="btnSaveStudent"><i class="bi bi-floppy-fill"></i> Save</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Login Modal -->
-    <div class="modal" tabindex="-1" id="loginModal">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header"><h5 class="modal-title">Login</h5><button type="button" class="btn-close" onclick="closeLogin()"></button></div>
-          <div class="modal-body">
-            <form id="loginForm">
-              <div class="mb-2"><input class="form-control" name="username" placeholder="Username" required></div>
-              <div class="mb-2"><input class="form-control" name="password" placeholder="Password" type="password" required></div>
-            </form>
-          </div>
-          <div class="modal-footer"><button class="btn btn-secondary" onclick="closeLogin()">Close</button><button class="btn btn-primary" onclick="doLogin()">Login</button></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- User Management Modal (admin) -->
-    <div class="modal" tabindex="-1" id="userModal">
+    <!-- ══ User Management Modal ══ -->
+    <div class="modal fade" tabindex="-1" id="userModal">
       <div class="modal-dialog modal-md">
         <div class="modal-content">
-          <div class="modal-header"><h5 class="modal-title">User Management</h5><button type="button" class="btn-close" onclick="closeUsers()"></button></div>
-          <div class="modal-body">
-            <form id="userForm" class="d-flex gap-2 mb-3">
-              <input class="form-control" name="username" placeholder="username" required>
-              <input class="form-control" name="password" placeholder="password" required>
-              <select class="form-select" name="role"><option value="admin">admin</option></select>
-              <button class="btn btn-primary" type="button" onclick="createUser()">Create</button>
-            </form>
-            <div><table class="table table-sm" id="usersTable"><thead><tr><th>Username</th><th>Role</th><th></th></tr></thead><tbody></tbody></table></div>
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-people-fill me-2" style="color:#a78bfa;"></i>User Management</h5>
+            <button type="button" class="btn-close" onclick="closeUsers()"></button>
           </div>
-          <div class="modal-footer"><button class="btn btn-secondary" onclick="closeUsers()">Close</button></div>
+          <div class="modal-body">
+            <form id="userForm" class="row g-2 mb-3 align-items-end">
+              <div class="col"><input class="form-control" name="username" placeholder="Username" required></div>
+              <div class="col"><input class="form-control" name="password" placeholder="Password" type="password" required></div>
+              <div class="col-auto">
+                <select class="form-select" name="role"><option value="admin">admin</option></select>
+              </div>
+              <div class="col-auto">
+                <button class="btn-grad" type="button" onclick="createUser()"><i class="bi bi-plus-lg"></i> Create</button>
+              </div>
+            </form>
+            <div class="table-responsive">
+              <table id="usersTable">
+                <thead><tr><th>Username</th><th>Role</th><th>Actions</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn-ghost" onclick="closeUsers()"><i class="bi bi-x-lg"></i> Close</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Change Password Modal -->
-    <div class="modal" tabindex="-1" id="changePasswordModal">
+    <!-- ══ Change Password Modal ══ -->
+    <div class="modal fade" tabindex="-1" id="changePasswordModal">
       <div class="modal-dialog">
         <div class="modal-content">
-          <div class="modal-header"><h5 class="modal-title">Change Password</h5><button type="button" class="btn-close" onclick="closeModal('changePasswordModal')"></button></div>
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-key-fill me-2" style="color:#fde68a;"></i>Change Password</h5>
+            <button type="button" class="btn-close" onclick="closeModal('changePasswordModal')"></button>
+          </div>
           <div class="modal-body">
             <form id="changePwForm">
               <input type="hidden" name="targetUser" id="cpTarget" />
-              <div class="mb-2" id="cpCurrentWrap"><input class="form-control" name="current_password" placeholder="Current password" type="password"></div>
-              <div class="mb-2"><input class="form-control" name="new_password" placeholder="New password" type="password" required></div>
-              <div class="mb-2"><input class="form-control" name="confirm_password" placeholder="Confirm new password" type="password" required></div>
+              <div class="mb-3" id="cpCurrentWrap">
+                <label class="form-label">Current Password</label>
+                <input class="form-control" name="current_password" placeholder="Current password" type="password">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">New Password</label>
+                <input class="form-control" name="new_password" placeholder="New password" type="password" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Confirm New Password</label>
+                <input class="form-control" name="confirm_password" placeholder="Confirm new password" type="password" required>
+              </div>
             </form>
           </div>
-          <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('changePasswordModal')">Close</button><button class="btn btn-primary" onclick="submitChangePassword()">Save</button></div>
+          <div class="modal-footer">
+            <button class="btn-ghost" onclick="closeModal('changePasswordModal')"><i class="bi bi-x-lg"></i> Close</button>
+            <button class="btn-grad" onclick="submitChangePassword()"><i class="bi bi-floppy-fill"></i> Save</button>
+          </div>
         </div>
       </div>
     </div>
