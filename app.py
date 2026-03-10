@@ -16,7 +16,6 @@ USE_SQLITE = False
 
 # Ensure database/table exist
 try:
-    from create_db import ensure_db
     ensure_db()
 except Exception:
     pass
@@ -29,7 +28,8 @@ DB_CONFIG = dict(
     host=os.environ.get('DB_HOST', 'localhost'),
     user=os.environ.get('DB_USER', 'root'),
     password=os.environ.get('DB_PASSWORD', 'Dipa#123'),
-    database=os.environ.get('DB_NAME', 'mydata')
+    database=os.environ.get('DB_NAME', 'mydata'),
+    connection_timeout=5
 )
 JWT_SECRET = os.environ.get('JWT_SECRET', 'change-me-please')
 JWT_ALGO = 'HS256'

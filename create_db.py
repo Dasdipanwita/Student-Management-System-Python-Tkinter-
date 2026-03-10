@@ -12,6 +12,7 @@ def mysql_root_config():
         'host': os.environ.get('DB_HOST', 'localhost'),
         'user': os.environ.get('DB_USER', 'root'),
         'password': os.environ.get('DB_PASSWORD', 'Dipa#123'),
+        'connection_timeout': 5
     }
 
 

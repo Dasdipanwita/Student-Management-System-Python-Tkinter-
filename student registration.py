@@ -269,8 +269,7 @@ class Student:
             messagebox.showerror("Error", "All fields are required.", parent=self.root)
         else:
             try:
-                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
-                my_cursor = conn.cursor()
+                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata", connection_timeout=5)
                 my_cursor = conn.cursor()
                 # Check if StudentID already exists to avoid UNIQUE constraint error
                 my_cursor.execute("SELECT COUNT(*) FROM student WHERE StudentID=%s", (self.va_std_id.get(),))
@@ -305,7 +304,7 @@ class Student:
 
     def fetch_data(self):
         try:
-            conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
+            conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata", connection_timeout=5)
             my_cursor = conn.cursor()
             my_cursor.execute("SELECT * FROM student")
             data = my_cursor.fetchall()
@@ -348,7 +347,7 @@ class Student:
             try:
                 update = messagebox.askyesno("Update", "Are you sure you want to update this student's data?", parent=self.root)
                 if update > 0:
-                    conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
+                    conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata", connection_timeout=5)
                     my_cursor = conn.cursor()
                     # **** THIS IS THE CORRECTED LINE ****
                     my_cursor.execute("UPDATE student SET Dep=%s, Course=%s, Year=%s, Semester=%s, Name=%s, Division=%s, Roll=%s, Gender=%s, Dob=%s, Email=%s, Phone=%s, Address=%s, Teacher=%s WHERE StudentID=%s", (
@@ -386,7 +385,7 @@ class Student:
             try:
                 delete = messagebox.askyesno("Delete", "Are you sure you want to delete this student?", parent=self.root)
                 if delete > 0:
-                    conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
+                    conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata", connection_timeout=5)
                     my_cursor = conn.cursor()
                     # **** THIS IS THE CORRECTED LINE ****
                     sql = "DELETE FROM student WHERE StudentID=%s"
@@ -425,7 +424,7 @@ class Student:
             messagebox.showerror("Error", "Please select an option and enter a search value.")
         else:
             try:
-                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata")
+                conn = mysql.connector.connect(host="localhost", user="root", password="Dipa#123", database="mydata", connection_timeout=5)
                 my_cursor = conn.cursor()
                 my_cursor.execute("SELECT * FROM student WHERE " + str(self.var_com_search.get()) + " LIKE %s", ("%" + str(self.var_search.get()) + "%",))
                 data = my_cursor.fetchall()
