@@ -11,14 +11,19 @@ import bcrypt
 import io
 import csv
 
+import logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 # Global flag for DB type
 USE_SQLITE = False
 
 # Ensure database/table exist
 try:
     ensure_db()
-except Exception:
-    pass
+    logger.info("Database initialized successfully.")
+except Exception as e:
+    logger.error(f"Error during database initialization: {e}")
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 
@@ -157,11 +162,13 @@ def root():
         cnt = cur.fetchone()[0]
         cur.close()
         conn.close()
+        logger.info(f"Root access: {cnt} admin(s) found. USE_SQLITE={USE_SQLITE}")
         if cnt == 0:
             return render_template('register_admin.html')
         else:
             return render_template('login.html')
-    except Exception:
+    except Exception as e:
+        logger.error(f"Error in root: {e}")
         return render_template('login.html')
 
 
