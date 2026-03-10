@@ -40,6 +40,18 @@ JWT_SECRET = os.environ.get('JWT_SECRET', 'change-me-please')
 JWT_ALGO = 'HS256'
 
 
+def get_sqlite_conn():
+    """Connect to configured SQLite path, or fall back to local db file."""
+    try:
+        parent = os.path.dirname(SQLITE_PATH)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        return sqlite3.connect(SQLITE_PATH)
+    except Exception as e:
+        logger.warning(f"SQLite path '{SQLITE_PATH}' unavailable ({e}); falling back to local students.db")
+        return sqlite3.connect('students.db')
+
+
 def get_conn():
     global USE_SQLITE
     try:
@@ -48,7 +60,7 @@ def get_conn():
         return conn
     except Exception:
         USE_SQLITE = True
-        return sqlite3.connect(SQLITE_PATH)
+        return get_sqlite_conn()
 
 
 def execute_query(cur, query, params=None):

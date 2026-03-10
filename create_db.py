@@ -7,6 +7,18 @@ import os
 SQLITE_PATH = os.environ.get('SQLITE_PATH', 'students.db')
 
 
+def connect_sqlite_with_fallback(path):
+    """Connect to SQLite, creating parent dir when needed, with local fallback."""
+    try:
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        return sqlite3.connect(path), path
+    except Exception:
+        fallback = 'students.db'
+        return sqlite3.connect(fallback), fallback
+
+
 def mysql_root_config():
     return {
         'host': os.environ.get('DB_HOST', 'localhost'),
@@ -68,7 +80,7 @@ def ensure_db():
         print("Database 'mydata' and table 'student' ensured (MySQL).")
     except Exception as e:
         print("MySQL unavailable, switching to SQLite.")
-        conn = sqlite3.connect(SQLITE_PATH)
+        conn, active_path = connect_sqlite_with_fallback(SQLITE_PATH)
         cursor = conn.cursor()
         cursor.execute(
             """CREATE TABLE IF NOT EXISTS student (
@@ -103,7 +115,7 @@ def ensure_db():
         conn.commit()
         cursor.close()
         conn.close()
-        print("Database 'students.db' and table 'student' ensured (SQLite).")
+        print(f"Database '{active_path}' and table 'student' ensured (SQLite).")
 
 if __name__ == '__main__':
     ensure_db()
